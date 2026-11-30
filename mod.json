@@ -4,12 +4,12 @@
 		"win": "2.2081",
 		"android": "2.2081",
 		"mac": "2.2081",
-		"ios": "2.2081"
-	},
-	"id": "$constantinasher40",
-	"name":  2.3
-	"version": "$beta 1.0.0",
-	"developer": "$asherdaniel",
+		"ios": "2.2081",
+	},,
+	"id": "constantinasherr40",
+	"name":   "2.3"
+	"version beta",
+	"developasherdanieliel",
 	"description": "$this mod let you to have GD version 2.3",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
