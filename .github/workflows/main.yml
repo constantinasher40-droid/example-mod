@@ -10,5 +10,5 @@ jobs:
     uses: geode-sdk/build-geode-mod/.github/workflows/build.yml@main
     with:
       platforms: |
-        android64
-        android32
+       [ android64]
+       [android32]
