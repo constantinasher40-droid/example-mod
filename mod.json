@@ -6,11 +6,11 @@
 		"mac": "2.2081",
 		"ios": "2.2081"
 	},
-	"id": "$MOD_ID",
-	"name": "$MOD_NAME",
-	"version": "$MOD_VERSION",
-	"developer": "$MOD_DEVELOPER",
-	"description": "$MOD_DESCRIPTION",
+	"id": "$constantinasher40",
+	"name":  2.3
+	"version": "$beta 1.0.0",
+	"developer": "$asherdaniel",
+	"description": "$this mod let you to have GD version 2.3",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	}
