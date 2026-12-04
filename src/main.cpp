@@ -1,100 +1,300 @@
-/**
- * Include the Geode headers.
- */
 #include <Geode/Geode.hpp>
+#include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/LevelAreaLayer.hpp>
+#include <Geode/modify/LevelAreaInnerLayer.hpp>
+#include <Geode/modify/CreatorLayer.hpp>
 
-/**
- * Brings cocos2d and all Geode namespaces to the current scope.
- */
 using namespace geode::prelude;
 
-/**
- * `$modify` lets you extend and modify GD's classes.
- * To hook a function in Geode, simply $modify the class
- * and write a new function definition with the signature of
- * the function you want to hook.
- *
- * Here we use the overloaded `$modify` macro to set our own class name,
- * so that we can use it for button callbacks.
- *
- * Notice the header being included, you *must* include the header for
- * the class you are modifying, or you will get a compile error.
- *
- * Another way you could do this is like this:
- *
- * struct MyMenuLayer : Modify<MyMenuLayer, MenuLayer> {};
- */
-#include <Geode/modify/MenuLayer.hpp>
-class $modify(MyMenuLayer, MenuLayer) {
-	/**
-	 * Typically classes in GD are initialized using the `init` function, (though not always!),
-	 * so here we use it to add our own button to the bottom menu.
-	 *
-	 * Note that for all hooks, your signature has to *match exactly*,
-	 * `void init()` would not place a hook!
-	*/
-	bool init() {
-		/**
-		 * We call the original init function so that the
-		 * original class is properly initialized.
-		 */
-		if (!MenuLayer::init()) {
-			return false;
-		}
+CCSprite* createTheVexSprite() {
+    auto customSprite = CCSprite::create("the_vex.png"_spr);
+	    if (customSprite && customSprite->getContentSize().width > 0) {
+		        return customSprite;
+				    }
+					    auto fallback = CCSprite::createWithSpriteFrameName("gj_demonIcon_001.png");
+						    if (fallback) {
+							        fallback->setColor({ 170, 40, 255 });
+									    }
+										    return fallback;
+											}
 
-		/**
-		 * You can use methods from the `geode::log` namespace to log messages to the console,
-		 * being useful for debugging and such. See this page for more info about logging:
-		 * https://docs.geode-sdk.org/tutorials/logging
-		*/
-		log::debug("Hello from my MenuLayer::init hook! This layer has {} children.", this->getChildrenCount());
+											// ==========================================
+											// 1. SHOPKEEPER: THE VEX (Magazinul Secret 2.3)
+											// ==========================================
+											class TheVexShopPopup : public geode::Popup<> {
+											protected:
+											    CCLabelBMFont* m_dialogueLabel = nullptr;
 
-		/**
-		 * See this page for more info about buttons
-		 * https://docs.geode-sdk.org/tutorials/buttons
-		*/
-		auto myButton = CCMenuItemSpriteExtra::create(
-			CCSprite::createWithSpriteFrameName("GJ_likeBtn_001.png"),
-			this,
-			/**
-			 * Here we use the name we set earlier for our modify class.
-			*/
-			menu_selector(MyMenuLayer::onMyButton)
-		);
+												    bool setup() override {
+													        this->setTitle("The Vex's Secret Shop (2.3)");
+															        auto winSize = m_mainLayer->getContentSize();
 
-		/**
-		 * Here we access the `bottom-menu` node by its ID, and add our button to it.
-		 * Node IDs are a Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/nodetree
-		*/
-		auto menu = this->getChildByID("bottom-menu");
-		menu->addChild(myButton);
+																	        auto vexSprite = createTheVexSprite();
+																			        if (vexSprite) {
+																					            vexSprite->setScale(2.4f);
+																								            vexSprite->setPosition({ winSize.width / 2, winSize.height - 62.f });
+																											            m_mainLayer->addChild(vexSprite);
+																														        }
 
-		/**
-		 * The `_spr` string literal operator just prefixes the string with
-		 * your mod id followed by a slash. This is good practice for setting your own node ids.
-		*/
-		myButton->setID("my-button"_spr);
+																																        m_dialogueLabel = CCLabelBMFont::create("\"Bine ai venit in umbra 2.3... Ce cumperi?\"", "chatFont.fnt");
+																																		        m_dialogueLabel->setScale(0.75f);
+																																				        m_dialogueLabel->setPosition({ winSize.width / 2, winSize.height - 104.f });
+																																						        m_mainLayer->addChild(m_dialogueLabel);
 
-		/**
-		 * We update the layout of the menu to ensure that our button is properly placed.
-		 * This is yet another Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/layouts
-		*/
-		menu->updateLayout();
+																																								        auto menu = CCMenu::create();
+																																										        menu->setPosition({ winSize.width / 2, 65.f });
+																																												        m_mainLayer->addChild(menu);
 
-		/**
-		 * We return `true` to indicate that the class was properly initialized.
-		 */
-		return true;
-	}
+																																														        auto item1 = CCMenuItemSpriteExtra::create(
+																																																            ButtonSprite::create("Tower F2 Key (500 Orbs)", "goldFont.fnt", "GJ_button_05.png", 0.65f),
+																																																			            this,
+																																																						            menu_selector(TheVexShopPopup::onBuyKey)
+																																																									        );
+																																																											        item1->setPosition({ 0.f, 22.f });
+																																																													        menu->addChild(item1);
 
-	/**
-	 * This is the callback function for the button we created earlier.
-	 * The signature for button callbacks must always be the same,
-	 * return type `void` and taking a `CCObject*`.
-	*/
-	void onMyButton(CCObject*) {
-		FLAlertLayer::create("Geode", "Hello from my custom mod!", "OK")->show();
-	}
-};
+																																																															        auto item2 = CCMenuItemSpriteExtra::create(
+																																																																	            ButtonSprite::create("Void Trail 2.3 (1000 Orbs)", "goldFont.fnt", "GJ_button_02.png", 0.65f),
+																																																																				            this,
+																																																																							            menu_selector(TheVexShopPopup::onBuyTrail)
+																																																																										        );
+																																																																												        item2->setPosition({ 0.f, -22.f });
+																																																																														        menu->addChild(item2);
+
+																																																																																        return true;
+																																																																																		    }
+
+																																																																																			    void tryPurchase(int cost, const char* itemName) {
+																																																																																				        auto stats = GameStatsManager::sharedState();
+																																																																																						        int currentOrbs = stats->getStat("14");
+
+																																																																																								        if (currentOrbs >= cost) {
+																																																																																										            stats->setStat("14", currentOrbs - cost);
+																																																																																													            m_dialogueLabel->setString("\"O alegere excelenta... Puterea 2.3 e a ta!\"");
+																																																																																																            FLAlertLayer::create(
+																																																																																																			                "The Vex",
+																																																																																																							                fmt::format("Ai cumparat <cg>{}</c> pentru <cy>{} Orbs</c>!", itemName, cost),
+																																																																																																											                "Super!"
+																																																																																																															            )->show();
+																																																																																																																		        } else {
+																																																																																																																				            m_dialogueLabel->setString("\"Nu ai destui Mana Orbs! Intoarce-te mai tarziu.\"");
+																																																																																																																							            FLAlertLayer::create(
+																																																																																																																										                "Fonduri Insuficiente",
+																																																																																																																														                fmt::format("Ai nevoie de <cy>{} Orbs</c> (ai doar <cr>{}</c>).", cost, currentOrbs),
+																																																																																																																																		                "Am inteles"
+																																																																																																																																						            )->show();
+																																																																																																																																									        }
+																																																																																																																																											    }
+
+																																																																																																																																												    void onBuyKey(CCObject*) {
+																																																																																																																																													        this->tryPurchase(500, "Tower Floor 2 Key");
+																																																																																																																																															    }
+
+																																																																																																																																																    void onBuyTrail(CCObject*) {
+																																																																																																																																																	        this->tryPurchase(1000, "Void Trail 2.3");
+																																																																																																																																																			    }
+
+																																																																																																																																																				public:
+																																																																																																																																																				    static TheVexShopPopup* create() {
+																																																																																																																																																					        auto ret = new TheVexShopPopup();
+																																																																																																																																																							        if (ret && ret->initAnchored(340.f, 230.f)) {
+																																																																																																																																																									            ret->autorelease();
+																																																																																																																																																												            return ret;
+																																																																																																																																																															        }
+																																																																																																																																																																	        CC_SAFE_DELETE(ret);
+																																																																																																																																																																			        return nullptr;
+																																																																																																																																																																					    }
+																																																																																																																																																																						};
+
+																																																																																																																																																																						// ==========================================
+																																																																																																																																																																						// 2. THE MAP (DEBLOCAT LANGA CASTEL)
+																																																																																																																																																																						// ==========================================
+																																																																																																																																																																						class TheMapPopup : public geode::Popup<> {
+																																																																																																																																																																						protected:
+																																																																																																																																																																						    bool setup() override {
+																																																																																																																																																																							        this->setTitle("The Map - Geometry Dash 2.3");
+																																																																																																																																																																									        auto winSize = m_mainLayer->getContentSize();
+
+																																																																																																																																																																											        auto desc = CCLabelBMFont::create("Exploreaza lumea extinsa din GD 2.3!", "goldFont.fnt");
+																																																																																																																																																																													        desc->setScale(0.65f);
+																																																																																																																																																																															        desc->setPosition({ winSize.width / 2, winSize.height - 55.f });
+																																																																																																																																																																																	        m_mainLayer->addChild(desc);
+
+																																																																																																																																																																																			        auto menu = CCMenu::create();
+																																																																																																																																																																																					        menu->setPosition({ winSize.width / 2, winSize.height / 2 - 15.f });
+																																																																																																																																																																																							        m_mainLayer->addChild(menu);
+
+																																																																																																																																																																																									        auto zone1 = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																											            ButtonSprite::create("Insula 1: Crystal Cavern", "goldFont.fnt", "GJ_button_01.png", 0.75f),
+																																																																																																																																																																																														            this,
+																																																																																																																																																																																																	            menu_selector(TheMapPopup::onZone1)
+																																																																																																																																																																																																				        );
+																																																																																																																																																																																																						        zone1->setPosition({ 0.f, 30.f });
+																																																																																																																																																																																																								        menu->addChild(zone1);
+
+																																																																																																																																																																																																										        auto zone2 = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																																												            ButtonSprite::create("Insula 2: Shadow Citadel", "goldFont.fnt", "GJ_button_05.png", 0.75f),
+																																																																																																																																																																																																															            this,
+																																																																																																																																																																																																																		            menu_selector(TheMapPopup::onZone2)
+																																																																																																																																																																																																																					        );
+																																																																																																																																																																																																																							        zone2->setPosition({ 0.f, -20.f });
+																																																																																																																																																																																																																									        menu->addChild(zone2);
+
+																																																																																																																																																																																																																											        return true;
+																																																																																																																																																																																																																													    }
+
+																																																																																																																																																																																																																														    void onZone1(CCObject*) {
+																																																																																																																																																																																																																															        FLAlertLayer::create("Crystal Cavern", "Ai intrat in prima zona de pe <cg>The Map</c>!", "Start")->show();
+																																																																																																																																																																																																																																	    }
+
+																																																																																																																																																																																																																																		    void onZone2(CCObject*) {
+																																																																																																																																																																																																																																			        FLAlertLayer::create("Shadow Citadel", "Ai intrat in zona intunecata de pe <cp>The Map</c>!", "Start")->show();
+																																																																																																																																																																																																																																					    }
+
+																																																																																																																																																																																																																																						public:
+																																																																																																																																																																																																																																						    static TheMapPopup* create() {
+																																																																																																																																																																																																																																							        auto ret = new TheMapPopup();
+																																																																																																																																																																																																																																									        if (ret && ret->initAnchored(340.f, 210.f)) {
+																																																																																																																																																																																																																																											            ret->autorelease();
+																																																																																																																																																																																																																																														            return ret;
+																																																																																																																																																																																																																																																	        }
+																																																																																																																																																																																																																																																			        CC_SAFE_DELETE(ret);
+																																																																																																																																																																																																																																																					        return nullptr;
+																																																																																																																																																																																																																																																							    }
+																																																																																																																																																																																																																																																								};
+
+																																																																																																																																																																																																																																																								class $modify(MyLevelAreaLayer, LevelAreaLayer) {
+																																																																																																																																																																																																																																																								    bool init() {
+																																																																																																																																																																																																																																																									        if (!LevelAreaLayer::init()) {
+																																																																																																																																																																																																																																																											            return false;
+																																																																																																																																																																																																																																																														        }
+
+																																																																																																																																																																																																																																																																        auto winSize = CCDirector::sharedDirector()->getWinSize();
+																																																																																																																																																																																																																																																																		        auto mapSprite = ButtonSprite::create("The Map (2.3)", "goldFont.fnt", "GJ_button_01.png", 0.7f);
+																																																																																																																																																																																																																																																																				        auto mapBtn = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																																																																																																						            mapSprite,
+																																																																																																																																																																																																																																																																									            this,
+																																																																																																																																																																																																																																																																												            menu_selector(MyLevelAreaLayer::onOpenTheMap)
+																																																																																																																																																																																																																																																																															        );
+
+																																																																																																																																																																																																																																																																																	        auto menu = CCMenu::create();
+																																																																																																																																																																																																																																																																																			        menu->setPosition({ winSize.width / 2 - 110.f, winSize.height / 2 - 40.f });
+																																																																																																																																																																																																																																																																																					        menu->addChild(mapBtn);
+																																																																																																																																																																																																																																																																																							        this->addChild(menu, 10);
+
+																																																																																																																																																																																																																																																																																									        return true;
+																																																																																																																																																																																																																																																																																											    }
+
+																																																																																																																																																																																																																																																																																												    void onOpenTheMap(CCObject*) {
+																																																																																																																																																																																																																																																																																													        TheMapPopup::create()->show();
+																																																																																																																																																																																																																																																																																															    }
+																																																																																																																																																																																																																																																																																																};
+
+																																																																																																																																																																																																																																																																																																// ==========================================
+																																																																																																																																																																																																																																																																																																// 3. VERSUS MODE + THE VEX PE ECRANUL CU CREATE / SCORES
+																																																																																																																																																																																																																																																																																																// ==========================================
+																																																																																																																																																																																																																																																																																																class VersusModePopup : public geode::Popup<> {
+																																																																																																																																																																																																																																																																																																protected:
+																																																																																																																																																																																																																																																																																																    bool setup() override {
+																																																																																																																																																																																																																																																																																																	        this->setTitle("Versus Mode - 2.3 Multiplayer");
+																																																																																																																																																																																																																																																																																																			        auto winSize = m_mainLayer->getContentSize();
+
+																																																																																																																																																																																																																																																																																																					        auto info = CCLabelBMFont::create("Alege modul de lupta 1v1:", "goldFont.fnt");
+																																																																																																																																																																																																																																																																																																							        info->setScale(0.7f);
+																																																																																																																																																																																																																																																																																																									        info->setPosition({ winSize.width / 2, winSize.height - 55.f });
+																																																																																																																																																																																																																																																																																																											        m_mainLayer->addChild(info);
+
+																																																																																																																																																																																																																																																																																																													        auto menu = CCMenu::create();
+																																																																																																																																																																																																																																																																																																															        menu->setPosition({ winSize.width / 2, winSize.height / 2 - 15.f });
+																																																																																																																																																																																																																																																																																																																	        m_mainLayer->addChild(menu);
+
+																																																																																																																																																																																																																																																																																																																			        auto rankedBtn = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																																																																																																																																																					            ButtonSprite::create("Ranked 1v1 Match", "goldFont.fnt", "GJ_button_04.png", 0.8f),
+																																																																																																																																																																																																																																																																																																																								            this,
+																																																																																																																																																																																																																																																																																																																											            menu_selector(VersusModePopup::onRanked)
+																																																																																																																																																																																																																																																																																																																														        );
+																																																																																																																																																																																																																																																																																																																																        rankedBtn->setPosition({ 0.f, 30.f });
+																																																																																																																																																																																																																																																																																																																																		        menu->addChild(rankedBtn);
+
+																																																																																																																																																																																																																																																																																																																																				        auto customBtn = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																																																																																																																																																																						            ButtonSprite::create("Create Versus Room", "goldFont.fnt", "GJ_button_02.png", 0.8f),
+																																																																																																																																																																																																																																																																																																																																									            this,
+																																																																																																																																																																																																																																																																																																																																												            menu_selector(VersusModePopup::onRoom)
+																																																																																																																																																																																																																																																																																																																																															        );
+																																																																																																																																																																																																																																																																																																																																																	        customBtn->setPosition({ 0.f, -20.f });
+																																																																																																																																																																																																																																																																																																																																																			        menu->addChild(customBtn);
+
+																																																																																																																																																																																																																																																																																																																																																					        return true;
+																																																																																																																																																																																																																																																																																																																																																							    }
+
+																																																																																																																																																																																																																																																																																																																																																								    void onRanked(CCObject*) {
+																																																																																																																																																																																																																																																																																																																																																									        FLAlertLayer::create("Versus Ranked", "Se cauta un adversar pentru <cr>1v1 Versus</c>...", "Anuleaza")->show();
+																																																																																																																																																																																																																																																																																																																																																											    }
+
+																																																																																																																																																																																																																																																																																																																																																												    void onRoom(CCObject*) {
+																																																																																																																																																																																																																																																																																																																																																													        FLAlertLayer::create("Versus Room", "Camera privata <cy>#GD23</c> a fost creata!", "OK")->show();
+																																																																																																																																																																																																																																																																																																																																																															    }
+
+																																																																																																																																																																																																																																																																																																																																																																public:
+																																																																																																																																																																																																																																																																																																																																																																    static VersusModePopup* create() {
+																																																																																																																																																																																																																																																																																																																																																																	        auto ret = new VersusModePopup();
+																																																																																																																																																																																																																																																																																																																																																																			        if (ret && ret->initAnchored(340.f, 210.f)) {
+																																																																																																																																																																																																																																																																																																																																																																					            ret->autorelease();
+																																																																																																																																																																																																																																																																																																																																																																								            return ret;
+																																																																																																																																																																																																																																																																																																																																																																											        }
+																																																																																																																																																																																																																																																																																																																																																																													        CC_SAFE_DELETE(ret);
+																																																																																																																																																																																																																																																																																																																																																																															        return nullptr;
+																																																																																																																																																																																																																																																																																																																																																																																	    }
+																																																																																																																																																																																																																																																																																																																																																																																		};
+
+																																																																																																																																																																																																																																																																																																																																																																																		class $modify(MyCreatorLayer, CreatorLayer) {
+																																																																																																																																																																																																																																																																																																																																																																																		    bool init() {
+																																																																																																																																																																																																																																																																																																																																																																																			        if (!CreatorLayer::init()) {
+																																																																																																																																																																																																																																																																																																																																																																																					            return false;
+																																																																																																																																																																																																																																																																																																																																																																																								        }
+
+																																																																																																																																																																																																																																																																																																																																																																																										        // Deblocam butonul Versus
+																																																																																																																																																																																																																																																																																																																																																																																												        if (auto versusBtn = typeinfo_cast<CCMenuItemSpriteExtra*>(this->getChildByIDRecursive("versus-button"))) {
+																																																																																																																																																																																																																																																																																																																																																																																														            versusBtn->setTarget(this, menu_selector(MyCreatorLayer::onOpenVersus));
+																																																																																																																																																																																																																																																																																																																																																																																																	            if (auto sprite = versusBtn->getNormalImage()) {
+																																																																																																																																																																																																																																																																																																																																																																																																				                sprite->setColor({ 255, 255, 255 });
+																																																																																																																																																																																																																																																																																																																																																																																																								            }
+																																																																																																																																																																																																																																																																																																																																																																																																											        }
+
+																																																																																																																																																																																																																																																																																																																																																																																																													        // Adaugam butonul Shopkeeperului "The Vex" in stanga-jos pe ecranul cu Create / Scores
+																																																																																																																																																																																																																																																																																																																																																																																																															        auto vexIcon = createTheVexSprite();
+																																																																																																																																																																																																																																																																																																																																																																																																																	        auto vexCircle = CircleButtonSprite::create(
+																																																																																																																																																																																																																																																																																																																																																																																																																			            vexIcon, CircleBaseColor::Purple, CircleBaseSize::Medium
+																																																																																																																																																																																																																																																																																																																																																																																																																						        );
+
+																																																																																																																																																																																																																																																																																																																																																																																																																								        auto vexBtn = CCMenuItemSpriteExtra::create(
+																																																																																																																																																																																																																																																																																																																																																																																																																										            vexCircle,
+																																																																																																																																																																																																																																																																																																																																																																																																																													            this,
+																																																																																																																																																																																																																																																																																																																																																																																																																																            menu_selector(MyCreatorLayer::onOpenVexShop)
+																																																																																																																																																																																																																																																																																																																																																																																																																																			        );
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																					        auto label = CCLabelBMFont::create("The Vex", "goldFont.fnt");
+																																																																																																																																																																																																																																																																																																																																																																																																																																							        label->setScale(0.45f);
+																																																																																																																																																																																																																																																																																																																																																																																																																																									        label->setPosition({ vexCircle->getContentSize().width / 2, -6.f });
+																																																																																																																																																																																																																																																																																																																																																																																																																																											        vexCircle->addChild(label);
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																													        auto menu = CCMenu::create();
+																																																																																																																																																																																																																																																																																																																																																																																																																																															        menu->setPosition({ 45.f, 45.f });
+																																																																																																																																																																																																																																																																																																																																																																																																																																																	        menu->addChild(vexBtn);
+																																																																																																																																																																																																																																																																																																																																																																																																																																																			        this->addChild(menu, 10);
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																																					        return true;
+																																																																																																																																																																																																																																																																																																																																																																																																																																																							    }
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																																								    void onOpenVersus(CCObject*) {
+																																																																																																																																																																																																																																																																																																																																																																																																																																																									        VersusModePopup::create()->show();
+																																																																																																																																																																																																																																																																																																																																																																																																																																																											    }
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																																												    void onOpenVexShop(CCObject*) {
+																																																																																																																																																																																																																																																																																																																																																																																																																																																													        TheVexShopPopup::create()->show();
+																																																																																																																																																																																																																																																																																																																																																																																																																																																															    }
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																};
+
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																// ==========================================
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																// 4. FLOOR 2 IN CASTELUL THE TOWER
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																
