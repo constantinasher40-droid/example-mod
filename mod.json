@@ -1,16 +1,13 @@
 {
 		"geode": "4.10.0",
 			"gd": {
-					"win": "2.2081",
-							"android": "2.2081",
-									"mac": "2.2081",
-											"ios": "2.2081"
-												},
-													"id": "constantinasher40.primul-mod",
-														"name": "Primul Meu Mod",
-															"version": "v1.0.0",
-																"developer": "constantinasher40",
-																	"description": "Primul meu mod pentru Geometry Dash!"
-																	}
-																	
+					"android": "2.2074"
+						},
+							"id": "constantinasher.gd-2-3",
+								"name": "Geometry Dash 2.3",
+									"version": "v2.3.0",
+										"developer": "constantinasher",
+											"description": "Transforma Geometry Dash in versiunea 2.3!"
+											}
+											
 }
