@@ -1,22 +1,27 @@
-name: Build Geode Mod
+name: Build and Release Geode Mod
 
 on:
   push:
-  pull_request:
-  workflow_dispatch:
+      branches: [ main, master ]
+        workflow_dispatch:
 
-jobs:
-  build:
-    name: Build Android64
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build the mod
-        uses: geode-sdk/build-geode-mod@main
-        id: build
-        with:
-          target: Android64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Mod-Android64
-          path: ${{ steps.build.outputs.build-output }}
+        permissions:
+          contents: write
+
+          jobs:
+            build:
+                runs-on: ubuntu-latest
+                    steps:
+                          - uses: actions/checkout@v4
+                                - name: Build Android64
+                                        uses: geode-sdk/build-geode-mod@main
+                                                id: build
+                                                        with:
+                                                                  target: Android64
+                                                                        - name: Publica in Releases
+                                                                                uses: softprops/action-gh-release@v2
+                                                                                        with:
+                                                                                                  tag_name: v2.3.0
+                                                                                                            name: Geometry Dash 2.3 Mod
+                                                                                                                      files: ${{ steps.build.outputs.build-output }}/*.geode
+                                                                                                                      
